@@ -1,0 +1,4 @@
+# 海克斯点名 - Git 忽略文件
+serve.py
+.yinyue/
+*.log

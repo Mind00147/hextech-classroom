@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>海克斯点名 - HexTech Classroom</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ===== 顶部栏 ===== -->
+  <div class="top-bar">
+    <div class="top-left">
+      <span class="logo">⚡ 海克斯点名</span>
+      <span class="class-name" id="classNameDisplay">未命名班级</span>
+    </div>
+    <div class="top-right">
+      <button class="btn-icon" id="btnRankToggle" title="积分榜">🏆</button>
+      <button class="btn-icon" id="btnSettings" title="设置">⚙️</button>
+    </div>
+  </div>
+
+  <!-- ===== 主区域 ===== -->
+  <div class="main-area">
+    <!-- 左侧：点名主区域 -->
+    <div class="roll-call-area" id="rollCallArea">
+      <!-- 点名按钮（空闲态） -->
+      <div class="idle-state" id="idleState">
+        <button class="btn-roll-call" id="btnRollCall">🎲 点 名</button>
+        <p class="hint">点击按钮随机抽取一名学生</p>
+      </div>
+
+      <!-- 点名结果展示（点名后显示） -->
+      <div class="result-state hidden" id="resultState">
+        <!-- 被点名学生 -->
+        <div class="student-display" id="studentDisplay">
+          <div class="student-name" id="studentName">——</div>
+          <div class="student-event hidden" id="eventDisplay"></div>
+        </div>
+
+        <!-- 机遇弹窗 -->
+        <div class="event-popup hidden" id="eventPopup">
+          <div class="event-content">
+            <div class="event-title">🌪️ 随机机遇</div>
+            <div class="event-text" id="eventText"></div>
+          </div>
+        </div>
+
+        <!-- 三色卡牌 -->
+        <div class="cards-area" id="cardsArea">
+          <div class="card card-silver" data-tier="silver" data-index="0">
+            <div class="card-tier-label">🥈 银色</div>
+            <div class="card-icon" id="cardIcon0"></div>
+            <div class="card-name" id="cardName0">——</div>
+            <div class="card-desc" id="cardDesc0"></div>
+            <div class="card-actions">
+              <button class="btn-refresh" data-index="0">↻ 刷新</button>
+              <button class="btn-select" data-index="0">✅ 选这张</button>
+            </div>
+          </div>
+          <div class="card card-gold" data-tier="gold" data-index="1">
+            <div class="card-tier-label">🥇 金色</div>
+            <div class="card-icon" id="cardIcon1"></div>
+            <div class="card-name" id="cardName1">——</div>
+            <div class="card-desc" id="cardDesc1"></div>
+            <div class="card-actions">
+              <button class="btn-refresh" data-index="1">↻ 刷新</button>
+              <button class="btn-select" data-index="1">✅ 选这张</button>
+            </div>
+          </div>
+          <div class="card card-legendary" data-tier="legendary" data-index="2">
+            <div class="card-tier-label">💎 彩色</div>
+            <div class="card-icon" id="cardIcon2"></div>
+            <div class="card-name" id="cardName2">——</div>
+            <div class="card-desc" id="cardDesc2"></div>
+            <div class="card-actions">
+              <button class="btn-refresh" data-index="2">↻ 刷新</button>
+              <button class="btn-select" data-index="2">✅ 选这张</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 结算按钮 -->
+        <div class="judge-area hidden" id="judgeArea">
+          <p class="judge-hint" id="judgeHint">等待老师评判...</p>
+          <div class="judge-buttons">
+            <button class="btn-judge btn-correct" id="btnCorrect">✅ 答对</button>
+            <button class="btn-judge btn-wrong" id="btnWrong">❌ 答错</button>
+          </div>
+        </div>
+
+        <!-- 结算结果 -->
+        <div class="settle-area hidden" id="settleArea">
+          <div class="settle-text" id="settleText"></div>
+          <button class="btn-next" id="btnNext">👉 下一位</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：积分榜 -->
+    <aside class="rank-panel hidden" id="rankPanel">
+      <div class="rank-header">
+        <h3>🏆 积分榜</h3>
+      </div>
+      <div class="rank-list" id="rankList">
+        <p class="rank-empty">暂无学生</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===== 设置弹窗 ===== -->
+  <div class="modal-overlay hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ 设置</h2>
+        <button class="btn-close" id="btnCloseSettings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab 导航 -->
+        <div class="tabs">
+          <button class="tab active" data-tab="students">👥 班级</button>
+          <button class="tab" data-tab="rules">📏 规则</button>
+          <button class="tab" data-tab="cards">🃏 卡牌</button>
+          <button class="tab" data-tab="events">🌪️ 事件</button>
+          <button class="tab" data-tab="backup">💾 备份</button>
+        </div>
+
+        <!-- 班级管理 -->
+        <div class="tab-content active" id="tabStudents">
+          <div class="form-group">
+            <label>班级名称</label>
+            <input type="text" id="inputClassName" placeholder="如：三年级二班">
+          </div>
+          <div class="form-group">
+            <label>学生名单（每行一个名字）</label>
+            <textarea id="inputStudentList" rows="8" placeholder="张三&#10;李四&#10;王五"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="btnSaveStudents">✅ 保存名单</button>
+            <button class="btn-danger" id="btnResetPoints">🔄 重置积分</button>
+          </div>
+        </div>
+
+        <!-- 规则设置 -->
+        <div class="tab-content hidden" id="tabRules">
+          <div class="form-group">
+            <label>答对基础分</label>
+            <input type="number" id="inputCorrectPoints" value="1" min="0" max="10">
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="inputEnableDeduction">
+              答错扣分（开启后答错扣 1 分）
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="btnSaveRules">✅ 保存规则</button>
+          </div>
+        </div>
+
+        <!-- 卡牌管理 -->
+        <div class="tab-content hidden" id="tabCards">
+          <p class="tab-hint">勾选需要开启的卡牌，取消勾选则不会在游戏中出现。</p>
+          <div class="card-tabs">
+            <button class="card-tab active" data-tier="silver">🥈 银色</button>
+            <button class="card-tab" data-tier="gold">🥇 金色</button>
+            <button class="card-tab" data-tier="legendary">💎 彩色</button>
+          </div>
+          <div class="card-checklist" id="cardChecklist">
+            <!-- 由 JS 动态渲染 -->
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="btnSaveCards">✅ 保存卡牌配置</button>
+          </div>
+        </div>
+
+        <!-- 事件管理 -->
+        <div class="tab-content hidden" id="tabEvents">
+          <p class="tab-hint">勾选需要开启的随机机遇。</p>
+          <div class="event-checklist" id="eventChecklist">
+            <!-- 由 JS 动态渲染 -->
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="btnSaveEvents">✅ 保存事件配置</button>
+          </div>
+        </div>
+
+        <!-- 备份 -->
+        <div class="tab-content hidden" id="tabBackup">
+          <div class="form-group">
+            <label>导出配置</label>
+            <p class="form-desc">下载 .classroom 文件，可在另一台电脑上导入恢复。</p>
+            <button class="btn-primary" id="btnExport">📤 导出配置</button>
+          </div>
+          <div class="form-group">
+            <label>导入配置</label>
+            <p class="form-desc">选择之前导出的 .classroom 文件恢复数据。</p>
+            <input type="file" id="inputImport" accept=".classroom">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 结算动画遮罩 ===== -->
+  <div class="settle-overlay hidden" id="settleOverlay">
+    <div class="settle-flash" id="settleFlash"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
